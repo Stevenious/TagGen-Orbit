@@ -133,7 +133,7 @@ async function teddyStudioJourney(browser, url) {
   await startImport(page);
   const images = fs.readdirSync(path.join(ex, 'teddystudio', 'bilder')).map(f => path.join(ex, 'teddystudio', 'bilder', f));
   const status = await pick(page, [path.join(ex, 'teddystudio', 'Cover-Manifest.json'), path.join(ex, 'teddystudio', 'Sammlung.json'), ...images]);
-  assert.match(status, /14 Einträge aus dem TeddyStudio-Export · 14 neu/);
+  assert.match(status, /14 Einträge aus dem TeddyShelf-Export · 14 neu/);
   assert.equal(await page.locator('.exchange-row img').count(), 6, 'unique image names are matched');
   const reasons = await page.locator('.exchange-reason').allTextContents();
   assert.equal(reasons.filter(r => /mehrdeutig/.test(r)).length, 7, 'ambiguous cover.jpg is never guessed');

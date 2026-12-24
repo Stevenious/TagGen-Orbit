@@ -6,6 +6,11 @@
 - Kein überzähliger Strich mehr über dem •••-Menü.
 - Auf Touch-Geräten sind Knöpfe, Auswahlfelder und Aufklapper mindestens 44 px hoch.
 
+## Universe 6.0 Preview · TeddyShelf und Bluetooth-Hinweis
+- TeddyStudio heißt seit November 2026 [TeddyShelf](https://github.com/DKT81/TeddyShelf). Knopf, Texte, Links, READMEs und Credits nennen den neuen Namen („früher TeddyStudio“). Das Austauschformat bleibt unverändert; ältere Dateien und Feldnamen wie `teddystudioId` gelten weiter.
+- Bluetooth-Reader am iPhone: Der Hinweis nennt jetzt die Safari-Erweiterung „beacio“ (ab iOS 26.2) neben Bluefy. Orbit prüft die Web-Bluetooth-Unterstützung auch nach dem Start erneut, falls eine Erweiterung sie später bereitstellt.
+- Neuer Regressionstest `tests/ble-support.cjs`.
+
 ## Universe 6.0 Preview · Formate 38 mm und 50 mm
 - Neues freies A4-Raster **Ø38 mm · 24 Plätze** (4 × 6) für 38-mm-Klebetags und 3D-gedruckte Tag-Gehäuse.
 - Neues freies A4-Raster **Ø50 mm · 15 Plätze** (3 × 5) für 50-mm-Figurensockel.
