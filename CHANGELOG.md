@@ -1,5 +1,11 @@
 # TagGen Universe – Changelog
 
+## Universe 6.0 Preview · UX-Feinschliff
+- Hellmodus: aktive Reiter, Filter, Schrittanzeige und Zähler in dunklerem Rosa (Kontrast 5,3 : 1 statt 4,4 : 1). Der Dark Mode bleibt unverändert.
+- Zähler an „Sammlung“ und „Drucken“ werden bei 0 ausgeblendet.
+- Kein überzähliger Strich mehr über dem •••-Menü.
+- Auf Touch-Geräten sind Knöpfe, Auswahlfelder und Aufklapper mindestens 44 px hoch.
+
 ## Universe 6.0 Preview · TeddyShelf und Bluetooth-Hinweis
 - TeddyStudio heißt seit November 2026 [TeddyShelf](https://github.com/DKT81/TeddyShelf). Knopf, Texte, Links, READMEs und Credits nennen den neuen Namen („früher TeddyStudio“). Das Austauschformat bleibt unverändert; ältere Dateien und Feldnamen wie `teddystudioId` gelten weiter.
 - Bluetooth-Reader am iPhone: Der Hinweis nennt jetzt die Safari-Erweiterung „beacio“ (ab iOS 26.2) neben Bluefy. Orbit prüft die Web-Bluetooth-Unterstützung auch nach dem Start erneut, falls eine Erweiterung sie später bereitstellt.
