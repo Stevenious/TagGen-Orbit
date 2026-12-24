@@ -1,4 +1,4 @@
-/* TagGen Orbit — Import aus TeddyStudio.
+/* TagGen Orbit — Import aus TeddyShelf (bis Nov. 2026: TeddyStudio; Dateien und Feldnamen bleiben gleich).
    Liest das Austauschformat taggen-exchange v1 (exchange/SCHEMA.md) sowie die heutigen
    TeddyStudio-Exporte (Cover-Manifest, optional Sammlung.json, dazu die Coverbilder).
    Alles geschieht im Browser. Nichts wird verändert, bis „Übernehmen“ gewählt wird. */
@@ -62,7 +62,7 @@ function parseExchange(raw) {
     if (raw.meta?.privacy !== 'public') checkTag(e, item.tag);
     return e;
   });
-  return { kind: 'exchange', name: text(raw.meta?.collection, 80) || 'TeddyStudio-Import', app: text(raw.meta?.app, 40), entries };
+  return { kind: 'exchange', name: text(raw.meta?.collection, 80) || 'TeddyShelf-Import', app: text(raw.meta?.app, 40), entries };
 }
 function classifyJson(value) {
   if (value && typeof value === 'object' && !Array.isArray(value) && value.format === 'taggen-exchange') return 'exchange';
@@ -75,7 +75,7 @@ function classifyJson(value) {
 /* manifest: TeddyStudio Cover-Manifest rows; books: optional TeddyStudio Sammlung.json; files: selected image files. */
 function parseTeddyStudio(manifest, books, files) {
   const rows = Array.isArray(manifest) && manifest.length ? manifest : (books || []);
-  if (!rows.length) throw Error('Keine TeddyStudio-Einträge gefunden.');
+  if (!rows.length) throw Error('Keine TeddyShelf-Einträge gefunden.');
   if (rows.length > MAX_ENTRIES) throw Error('Zu viele Einträge (maximal ' + MAX_ENTRIES + ').');
   const byId = new Map((books || []).filter(b => b && typeof b.id === 'string').map(b => [b.id, b]));
   const names = new Map();
@@ -92,11 +92,11 @@ function parseTeddyStudio(manifest, books, files) {
     if (model && MODEL_RE.test(model)) e.model = model;
     const id = text(row.id, 40);
     e.key = e.model ? 'model:' + e.model : (/^[0-9a-f]{24}$/.test(id) ? 'local:' + id : '');
-    if (!e.key) e.errors.push('Weder TeddyCloud-Modell noch gültige TeddyStudio-ID');
+    if (!e.key) e.errors.push('Weder TeddyCloud-Modell noch gültige TeddyShelf-ID');
     if (book) { e.episode = Number.isInteger(book.episode) ? book.episode : null; e.language = text(book.language, 10) || 'de'; }
     const path = text(row.cover, 1000), name = baseName(path);
     e.imageSource = text(row.source || book?.cover_source, 80);
-    if (!path) e.warnings.push('Kein Cover in TeddyStudio zugeordnet');
+    if (!path) e.warnings.push('Kein Cover in TeddyShelf zugeordnet');
     else if (/^https?:\/\//i.test(path)) e.warnings.push('Online-Bild wird nicht geladen – Cover später wählen');
     else if ((names.get(name.toLowerCase()) || 0) > 1) e.warnings.push('Bildname „' + name + '“ ist mehrdeutig – ohne Cover übernommen');
     else {
@@ -108,7 +108,7 @@ function parseTeddyStudio(manifest, books, files) {
     e.confirmed = book ? book.cover_confirmed !== false : true;
     return e;
   });
-  return { kind: 'teddystudio', name: 'TeddyStudio-Import', app: 'TeddyStudio', entries };
+  return { kind: 'teddystudio', name: 'TeddyShelf-Import', app: 'TeddyShelf', entries };
 }
 /* Marks duplicates inside the file and compares against every collection of the library. */
 function classify(entries, library) {
@@ -167,7 +167,7 @@ async function loadFiles(fileList) {
   if (files.some(f => f.size > MAX_FILE)) throw Error('Eine Datei ist größer als 60 MB.');
   const jsons = files.filter(f => /\.json$/i.test(f.name) || f.type === 'application/json');
   const images = files.filter(f => /^image\/(png|jpeg|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name));
-  if (!jsons.length) throw Error('Bitte eine JSON-Datei mitwählen (Austauschdatei oder TeddyStudio-Cover-Manifest).');
+  if (!jsons.length) throw Error('Bitte eine JSON-Datei mitwählen (Austauschdatei oder TeddyShelf-Cover-Manifest).');
   const parsed = [];
   for (const f of jsons) { let value; try { value = JSON.parse(await readFile(f, 'text')); } catch { throw Error('„' + f.name + '“ ist kein gültiges JSON.'); } parsed.push({ name: f.name, kind: classifyJson(value), value }); }
   const exchange = parsed.filter(p => p.kind === 'exchange');
@@ -177,7 +177,7 @@ async function loadFiles(fileList) {
   else {
     const manifest = parsed.find(p => p.kind === 'manifest'), books = parsed.find(p => p.kind === 'collection');
     const unknown = parsed.find(p => p.kind === 'unknown');
-    if (!manifest && !books) throw Error('„' + (unknown?.name || jsons[0].name) + '“ ist weder eine Austauschdatei noch ein TeddyStudio-Export.');
+    if (!manifest && !books) throw Error('„' + (unknown?.name || jsons[0].name) + '“ ist weder eine Austauschdatei noch ein TeddyShelf-Export.');
     result = parseTeddyStudio(manifest?.value, books?.value, images);
   }
   for (const e of result.entries) {
@@ -190,7 +190,7 @@ async function loadFiles(fileList) {
   return result;
 }
 
-/* ---------- User interface (Erstellen → TeddyStudio-Import) ---------- */
+/* ---------- User interface (Erstellen → TeddyShelf-Import) ---------- */
 const el = id => document.getElementById(id);
 const api = () => window.orbitCollection;
 const node = (tag, value, cls) => { const n = document.createElement(tag); if (value !== undefined) n.textContent = value; if (cls) n.className = cls; return n; };
@@ -198,13 +198,13 @@ const view = { result: null, busy: false, filter: 'all' };
 
 function buildPanel() {
   if (el('exchange-import') || !el('view-create')) return;
-  const start = node('button', 'Aus TeddyStudio importieren →', 'quiet universe-section'); start.id = 'exchange-start'; start.type = 'button';
+  const start = node('button', 'Aus TeddyShelf importieren →', 'quiet universe-section'); start.id = 'exchange-start'; start.type = 'button';
   const anchor = el('universe-start-nfc') || el('view-create').lastElementChild; anchor.after(start);
   const section = node('section', undefined, 'panel universe-section exchange-panel'); section.id = 'exchange-import'; section.hidden = true;
-  section.innerHTML = '<div class="panel-body"><h2 id="exchange-title">TeddyStudio-Import</h2>'
+  section.innerHTML = '<div class="panel-body"><h2 id="exchange-title">TeddyShelf-Import</h2>'
     + '<p class="universe-lead">Laden, prüfen, übernehmen. Bis zum Übernehmen bleibt deine Bibliothek unverändert.</p>'
     + '<label class="file-label">Dateien auswählen<input id="exchange-files" type="file" multiple accept=".json,application/json,image/png,image/jpeg,image/webp"></label>'
-    + '<small class="muted">Entweder eine Austauschdatei (taggen-exchange) · oder das TeddyStudio-Cover-Manifest, optional mit Sammlung.json, zusammen mit den Coverbildern.</small>'
+    + '<small class="muted">Entweder eine Austauschdatei (taggen-exchange) · oder das TeddyShelf-Cover-Manifest (auch aus dem früheren TeddyStudio), optional mit Sammlung.json, zusammen mit den Coverbildern.</small>'
     + '<p id="exchange-status" class="status" role="status" aria-live="polite"></p>'
     + '<div id="exchange-filter" class="universe-filter exchange-filter" hidden></div>'
     + '<div id="exchange-list" class="exchange-list"></div>'
@@ -256,8 +256,8 @@ function syncOptions() { el('exchange-name').closest('label').hidden = el('excha
 function render() {
   const result = view.result; if (!result) return;
   const c = counts(result.entries);
-  el('exchange-title').textContent = result.kind === 'teddycloud' ? 'Tags aus TeddyCloud' : 'TeddyStudio-Import';
-  el('exchange-status').textContent = result.entries.length + ' Einträge aus ' + (result.kind === 'exchange' ? 'der Austauschdatei' : result.kind === 'teddycloud' ? 'deiner TeddyCloud' : 'dem TeddyStudio-Export')
+  el('exchange-title').textContent = result.kind === 'teddycloud' ? 'Tags aus TeddyCloud' : 'TeddyShelf-Import';
+  el('exchange-status').textContent = result.entries.length + ' Einträge aus ' + (result.kind === 'exchange' ? 'der Austauschdatei' : result.kind === 'teddycloud' ? 'deiner TeddyCloud' : 'dem TeddyShelf-Export')
     + ' · ' + c.new + ' neu · ' + c.existing + ' bereits vorhanden · ' + c.conflict + ' Konflikt · ' + c.broken + ' fehlerhaft' + (result.note ? ' · ' + result.note : '');
   const filter = el('exchange-filter'); filter.replaceChildren(); filter.hidden = false;
   for (const [key, label] of [['all', 'Alle'], ['new', 'Neu'], ['existing', 'Vorhanden'], ['conflict', 'Konflikte'], ['broken', 'Fehlerhaft']]) {

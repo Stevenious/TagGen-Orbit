@@ -1,6 +1,6 @@
 # Austauschformat `taggen-exchange` v1
 
-Eine einzelne JSON-Datei, mit der TeddyStudio und TagGen Orbit Hörspiel-Metadaten, Cover und Tag-Zuordnungen austauschen. Beide Programme bleiben eigenständig: Es wird **kein Code** geteilt, nur dieses Datenformat.
+Eine einzelne JSON-Datei, mit der TeddyShelf (bis Nov. 2026 „TeddyStudio“) und TagGen Orbit Hörspiel-Metadaten, Cover und Tag-Zuordnungen austauschen. Beide Programme bleiben eigenständig: Es wird **kein Code** geteilt, nur dieses Datenformat.
 
 - Maschinenlesbares Schema: [`taggen-exchange-1.schema.json`](taggen-exchange-1.schema.json)
 - Beispiele: [`examples/`](examples/) (alle Inhalte frei erfunden, erzeugt mit `tools/make-exchange-examples.py`)
@@ -44,7 +44,7 @@ Eine einzelne JSON-Datei, mit der TeddyStudio und TagGen Orbit Hörspiel-Metadat
    Ein `key` darf in einer Datei nur einmal vorkommen.
 3. **Bilder** stehen einmal unter `images` als Data-URL (PNG, JPEG oder WebP, empfohlen ≤ 800 px und ≤ 1 MB) und werden über `cover.imageRef` referenziert. Keine Dateipfade, keine fremd gehosteten URLs.
 4. **Tags.** `tag.nfcUid` ist die UID des Chips in Lesereihenfolge (wie in Flipper-Dateien, 8 Bytes, Großbuchstaben, Leerzeichen). `tag.ruid` ist die Kennung, die TeddyCloud verwendet: dieselben 8 Bytes in umgekehrter Reihenfolge, 16 Hex klein. Sind beide gesetzt, müssen sie zueinander passen.
-5. **Zuständigkeit.** `teddycloud.*` schreibt nur TeddyStudio; `orbit.*` schreibt nur Orbit. Ein Programm übernimmt beim Import nie Felder, für die das andere zuständig ist, und überschreibt keine Audio- oder TeddyCloud-Daten.
+5. **Zuständigkeit.** `teddycloud.*` schreibt nur TeddyShelf; `orbit.*` schreibt nur Orbit. Ein Programm übernimmt beim Import nie Felder, für die das andere zuständig ist, und überschreibt keine Audio- oder TeddyCloud-Daten.
 6. **Datenschutz.** Nie enthalten: lokale Dateipfade, Serveradressen, Zugangsdaten, NFC-Speicherinhalte (Dumps), Audiospuren. `meta.privacy = "public"` heißt zusätzlich: keine `tag`-Angaben.
 
 ## Verhalten beim Import in Orbit
@@ -58,11 +58,13 @@ Eine einzelne JSON-Datei, mit der TeddyStudio und TagGen Orbit Hörspiel-Metadat
 
 Orbit zeigt immer erst eine Vorschau. Erst „Übernehmen“ verändert die Bibliothek; mehr als 12 Einträge werden auf mehrere Sammlungen (je ein A4-Bogen) verteilt.
 
-## TeddyStudio-Dateien von heute
+## TeddyShelf-Dateien von heute
 
-Bis TeddyStudio dieses Format selbst schreiben kann, liest Orbit auch die vorhandenen Exporte:
+Bis TeddyShelf dieses Format selbst schreiben kann, liest Orbit auch die vorhandenen Exporte:
 
 - **Cover-Manifest** (`Manifest exportieren`): Liste aus `id`, `folder`, `title`, `series`, `cover`, `source`. Die Bilder werden zusammen mit dem Manifest ausgewählt und über den Dateinamen zugeordnet. Mehrdeutige Namen (z. B. mehrere `cover.jpg`) werden nicht geraten; der Eintrag kommt dann ohne Cover.
 - **Sammlung** (`Sammlung exportieren`, optional dazu): ergänzt Folgenummer, Sprache und Modellkennung (`remote_model`). Dateipfade und Spuren daraus werden nicht übernommen.
 
-Ein TeddyStudio-Export mit eingebetteten Bildern würde die Zuordnung über Dateinamen überflüssig machen – das ist der wichtigste Wunsch an die TeddyStudio-Seite.
+Ein TeddyShelf-Export mit eingebetteten Bildern würde die Zuordnung über Dateinamen überflüssig machen – das ist der wichtigste Wunsch an die TeddyShelf-Seite.
+
+Die Umbenennung ändert am Format nichts: Feldnamen wie `teddystudioId` und Werte wie `"app": "TeddyStudio"` in älteren Dateien bleiben gültig.
